@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="GörevX" />
+<meta name="theme-color" content="#080810" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<title>GörevX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #080810;
+    --bg2: #0e0e1a;
+    --bg3: #13131f;
+    --border: rgba(255,255,255,0.07);
+    --accent: #e8ff00;
+    --accent2: #ff3c3c;
+    --accent3: #00e5ff;
+    --text: #f0f0f0;
+    --muted: #555570;
+    --safe-top: env(safe-area-inset-top, 44px);
+    --safe-bot: env(safe-area-inset-bottom, 34px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: 'Barlow', sans-serif; }
+
+  /* ---- LAYOUT ---- */
+  #app { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* ---- HEADER ---- */
+  .header {
+    padding: calc(var(--safe-top) + 12px) 20px 14px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    position: relative;
+  }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 4px; }
+  .logo { font-family: 'Bebas Neue', sans-serif; font-size: 38px; letter-spacing: 2px; line-height: 1; background: linear-gradient(120deg, var(--accent) 0%, #fff 60%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .date-now { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .stats-row { display: flex; gap: 8px; margin-top: 8px; }
+  .stat-chip { padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+  .stat-total { background: rgba(232,255,0,0.1); color: var(--accent); border: 1px solid rgba(232,255,0,0.2); }
+  .stat-done { background: rgba(0,229,255,0.08); color: var(--accent3); border: 1px solid rgba(0,229,255,0.15); }
+  .stat-urgent { background: rgba(255,60,60,0.1); color: var(--accent2); border: 1px solid rgba(255,60,60,0.2); }
+  .notif-btn { width: 36px; height: 36px; border-radius: 10px; background: rgba(232,255,0,0.1); border: 1px solid rgba(232,255,0,0.2); color: var(--accent); font-size: 17px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+
+  /* ---- TABS ---- */
+  .tabs { display: flex; gap: 0; background: var(--bg2); border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .tab { flex: 1; padding: 12px 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; text-align: center; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ---- SCROLL AREA ---- */
+  .scroll-area { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 16px; }
+  .scroll-area::-webkit-scrollbar { display: none; }
+
+  /* ---- ADD FORM ---- */
+  .add-form { background: var(--bg3); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+  .form-label { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .input-main { width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 13px 16px; color: var(--text); font-size: 16px; font-family: 'Barlow', sans-serif; font-weight: 500; outline: none; -webkit-appearance: none; margin-bottom: 10px; }
+  .input-main:focus { border-color: rgba(232,255,0,0.4); }
+  .input-main::placeholder { color: var(--muted); }
+
+  .form-row { display: flex; gap: 8px; margin-bottom: 10px; }
+  .input-dt { flex: 1; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 10px 12px; color: var(--text); font-size: 13px; font-family: 'Barlow', sans-serif; outline: none; -webkit-appearance: none; color-scheme: dark; }
+  .input-dt:focus { border-color: rgba(232,255,0,0.4); }
+
+  .remind-row { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .remind-chip { padding: 6px 12px; border-radius: 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; cursor: pointer; border: 1px solid var(--border); background: transparent; color: var(--muted); transition: all 0.15s; -webkit-appearance: none; font-family: 'Barlow', sans-serif; }
+  .remind-chip.active { background: rgba(232,255,0,0.12); border-color: rgba(232,255,0,0.35); color: var(--accent); }
+
+  .priority-row { display: flex; gap: 6px; margin-bottom: 12px; }
+  .pri-btn { flex: 1; padding: 9px 4px; border-radius: 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; cursor: pointer; border: 1px solid var(--border); background: transparent; color: var(--muted); transition: all 0.15s; font-family: 'Barlow', sans-serif; }
+  .pri-btn[data-p="high"].active { background: rgba(255,60,60,0.15); border-color: rgba(255,60,60,0.4); color: var(--accent2); }
+  .pri-btn[data-p="medium"].active { background: rgba(255,170,0,0.12); border-color: rgba(255,170,0,0.35); color: #ffaa00; }
+  .pri-btn[data-p="low"].active { background: rgba(0,229,255,0.08); border-color: rgba(0,229,255,0.25); color: var(--accent3); }
+
+  .submit-btn { width: 100%; padding: 14px; border-radius: 12px; background: var(--accent); color: #080810; font-size: 14px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; border: none; cursor: pointer; font-family: 'Barlow', sans-serif; transition: all 0.2s; }
+  .submit-btn:active { transform: scale(0.98); opacity: 0.9; }
+
+  /* ---- TODO ITEMS ---- */
+  .todo-item {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 10px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    transition: all 0.2s;
+    animation: slideUp 0.25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .todo-item::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+  }
+  .todo-item[data-p="high"]::before { background: var(--accent2); }
+  .todo-item[data-p="medium"]::before { background: #ffaa00; }
+  .todo-item[data-p="low"]::before { background: var(--accent3); }
+  .todo-item.done { opacity: 0.4; }
+  .todo-item.overdue { border-color: rgba(255,60,60,0.3); }
+
+  .check-btn { width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--border); background: transparent; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; transition: all 0.2s; margin-top: 1px; }
+  .check-btn.done { background: rgba(0,229,255,0.15); border-color: var(--accent3); color: var(--accent3); }
+
+  .todo-content { flex: 1; min-width: 0; }
+  .todo-text { font-size: 15px; font-weight: 600; color: var(--text); line-height: 1.3; margin-bottom: 6px; }
+  .todo-item.done .todo-text { text-decoration: line-through; }
+  .todo-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .meta-chip { font-size: 10px; font-weight: 700; letter-spacing: 0.06em; padding: 3px 8px; border-radius: 5px; }
+  .meta-date { background: rgba(255,255,255,0.06); color: #888; }
+  .meta-remind { background: rgba(232,255,0,0.08); color: var(--accent); border: 1px solid rgba(232,255,0,0.15); }
+  .meta-overdue { background: rgba(255,60,60,0.12); color: var(--accent2); }
+  .meta-soon { background: rgba(255,170,0,0.1); color: #ffaa00; }
+
+  .del-btn { width: 30px; height: 30px; border-radius: 8px; background: transparent; border: none; color: var(--muted); font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+  /* ---- AI PANEL ---- */
+  .ai-panel { background: var(--bg3); border: 1px solid rgba(0,229,255,0.15); border-radius: 16px; overflow: hidden; }
+  .ai-header { padding: 12px 16px; background: rgba(0,229,255,0.06); border-bottom: 1px solid rgba(0,229,255,0.1); display: flex; align-items: center; gap: 8px; }
+  .ai-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent3); animation: pulse 2s infinite; }
+  .ai-title { font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent3); }
+  .ai-thinking { font-size: 11px; color: var(--muted); margin-left: auto; display: none; }
+  .ai-thinking.show { display: block; animation: pulse 1s infinite; }
+  .ai-messages { height: 250px; overflow-y: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; -webkit-overflow-scrolling: touch; }
+  .ai-messages::-webkit-scrollbar { display: none; }
+  .ai-msg { max-width: 88%; padding: 9px 13px; font-size: 13px; line-height: 1.5; border-radius: 12px; }
+  .ai-msg.bot { align-self: flex-start; background: rgba(255,255,255,0.05); color: #bbb; border-radius: 12px 12px 12px 3px; }
+  .ai-msg.user { align-self: flex-end; background: rgba(0,229,255,0.15); color: var(--accent3); border-radius: 12px 12px 3px 12px; }
+  .ai-suggest-card { margin: 0 16px 12px; padding: 12px; background: rgba(232,255,0,0.06); border: 1px solid rgba(232,255,0,0.2); border-radius: 12px; display: none; }
+  .ai-suggest-card.show { display: flex; align-items: center; gap: 10px; animation: slideUp 0.2s ease; }
+  .suggest-text { flex: 1; font-size: 13px; color: var(--accent); }
+  .suggest-add-btn { padding: 7px 14px; border-radius: 8px; background: var(--accent); color: #080810; font-size: 12px; font-weight: 800; border: none; cursor: pointer; font-family: 'Barlow', sans-serif; }
+  .suggest-x { background: none; border: none; color: var(--muted); font-size: 20px; cursor: pointer; }
+  .ai-input-row { padding: 10px 12px; border-top: 1px solid rgba(0,229,255,0.08); display: flex; gap: 8px; }
+  .ai-input { flex: 1; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 10px 12px; color: var(--text); font-size: 14px; font-family: 'Barlow', sans-serif; outline: none; -webkit-appearance: none; }
+  .ai-input::placeholder { color: var(--muted); }
+  .ai-send { width: 38px; height: 38px; border-radius: 10px; background: rgba(0,229,255,0.2); border: 1px solid rgba(0,229,255,0.3); color: var(--accent3); font-size: 17px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+  /* ---- REMINDER TIME INPUT ---- */
+  .custom-remind { display: none; margin-bottom: 10px; }
+  .custom-remind.show { display: flex; gap: 8px; align-items: center; }
+  .custom-remind label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; }
+  .custom-remind input { flex: 1; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 8px 10px; color: var(--text); font-size: 13px; font-family: 'Barlow', sans-serif; outline: none; color-scheme: dark; }
+
+  /* ---- EMPTY STATE ---- */
+  .empty { text-align: center; padding: 48px 20px; color: var(--muted); }
+  .empty-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.3; }
+  .empty-text { font-size: 14px; font-weight: 600; letter-spacing: 0.05em; }
+
+  /* ---- FILTER BAR ---- */
+  .filter-bar { display: flex; gap: 6px; margin-bottom: 14px; }
+  .filt-btn { padding: 7px 14px; border-radius: 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; cursor: pointer; border: 1px solid var(--border); background: transparent; color: var(--muted); font-family: 'Barlow', sans-serif; transition: all 0.15s; }
+  .filt-btn.active { background: rgba(232,255,0,0.1); border-color: rgba(232,255,0,0.3); color: var(--accent); }
+  .clear-done-btn { margin-left: auto; padding: 7px 12px; border-radius: 8px; font-size: 11px; font-weight: 700; border: 1px solid rgba(255,60,60,0.2); background: transparent; color: rgba(255,60,60,0.5); cursor: pointer; font-family: 'Barlow', sans-serif; }
+
+  /* ---- BOTTOM NAV ---- */
+  .bottom-nav { display: flex; background: var(--bg2); border-top: 1px solid var(--border); padding-bottom: var(--safe-bot); flex-shrink: 0; }
+  .nav-btn { flex: 1; padding: 12px 8px 10px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; border: none; background: transparent; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: 0.06em; font-family: 'Barlow', sans-serif; transition: all 0.2s; }
+  .nav-btn.active { color: var(--accent); }
+  .nav-icon { font-size: 22px; }
+
+  /* ---- ANIMATIONS ---- */
+  @keyframes slideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+  /* ---- PAGE VIEWS ---- */
+  .page { display: none; flex-direction: column; height: 100%; }
+  .page.active { display: flex; }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <div class="logo">GörevX</div>
+        <div class="date-now" id="dateNow"></div>
+      </div>
+      <button class="notif-btn" id="notifBtn" title="Bildirimlere İzin Ver">🔔</button>
+    </div>
+    <div class="stats-row">
+      <div class="stat-chip stat-total" id="statTotal">0 Görev</div>
+      <div class="stat-chip stat-done" id="statDone">0 Tamamlandı</div>
+      <div class="stat-chip stat-urgent" id="statUrgent" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- GÖREVLER PAGE -->
+  <div class="page active" id="pageGorev">
+    <div class="scroll-area">
+      <!-- ADD FORM -->
+      <div class="add-form">
+        <div class="form-label">Yeni Görev</div>
+        <input class="input-main" id="todoInput" placeholder="Ne yapacaksın?" />
+
+        <div class="form-row">
+          <input class="input-dt" id="dateInput" type="datetime-local" />
+        </div>
+
+        <div class="form-label" style="margin-top:2px">Hatırlatıcı</div>
+        <div class="remind-row">
+          <button class="remind-chip" data-r="15">15 dk önce</button>
+          <button class="remind-chip" data-r="30">30 dk önce</button>
+          <button class="remind-chip" data-r="60">1 saat önce</button>
+          <button class="remind-chip" data-r="1440">1 gün önce</button>
+          <button class="remind-chip" data-r="custom">Özel</button>
+        </div>
+        <div class="custom-remind" id="customRemindRow">
+          <label>Önce (dk):</label>
+          <input type="number" id="customMinutes" min="1" placeholder="dakika" />
+        </div>
+
+        <div class="form-label">Öncelik</div>
+        <div class="priority-row">
+          <button class="pri-btn" data-p="high">🔴 Yüksek</button>
+          <button class="pri-btn active" data-p="medium">🟡 Orta</button>
+          <button class="pri-btn" data-p="low">🔵 Düşük</button>
+        </div>
+
+        <button class="submit-btn" id="addBtn">+ Görev Ekle</button>
+      </div>
+
+      <!-- FILTER -->
+      <div class="filter-bar">
+        <button class="filt-btn active" data-f="all">Tümü</button>
+        <button class="filt-btn" data-f="active">Bekliyor</button>
+        <button class="filt-btn" data-f="done">Bitti</button>
+        <button class="clear-done-btn" id="clearDoneBtn" style="display:none">Bitenleri Sil</button>
+      </div>
+
+      <div id="todoList"></div>
+    </div>
+  </div>
+
+  <!-- AI PAGE -->
+  <div class="page" id="pageAI">
+    <div class="scroll-area">
+      <div class="ai-panel">
+        <div class="ai-header">
+          <div class="ai-dot"></div>
+          <span class="ai-title">Yapay Zeka Asistan</span>
+          <span class="ai-thinking" id="aiThinking">Düşünüyor...</span>
+        </div>
+        <div class="ai-messages" id="aiMessages"></div>
+        <div class="ai-suggest-card" id="aiSuggestCard">
+          <div class="suggest-text" id="suggestText"></div>
+          <button class="suggest-add-btn" id="suggestAddBtn">Ekle</button>
+          <button class="suggest-x" id="suggestX">×</button>
+        </div>
+        <div class="ai-input-row">
+          <input class="ai-input" id="aiInput" placeholder="Görev öner, ipucu iste..." />
+          <button class="ai-send" id="aiSend">↑</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <button class="nav-btn active" data-page="pageGorev">
+      <span class="nav-icon">☑️</span>
+      <span>Görevler</span>
+    </button>
+    <button class="nav-btn" data-page="pageAI">
+      <span class="nav-icon">🤖</span>
+      <span>Yapay Zeka</span>
+    </button>
+  </div>
+</div>
+
+<script>
+const STORE = 'gorevx-todos';
+let todos = [];
+let activeFilter = 'all';
+let activePriority = 'medium';
+let activeRemind = null;
+let reminderTimers = {};
+let pendingSuggestion = null;
+
+// --- STORAGE ---
+function save() { try { localStorage.setItem(STORE, JSON.stringify(todos)); } catch(e){} }
+function load() { try { const d = localStorage.getItem(STORE); if(d) todos = JSON.parse(d); } catch(e){ todos=[]; } }
+
+// --- DATE ---
+function updateDateDisplay() {
+  const now = new Date();
+  document.getElementById('dateNow').textContent = now.toLocaleDateString('tr-TR', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+}
+setInterval(updateDateDisplay, 60000);
+updateDateDisplay();
+
+// --- STATS ---
+function updateStats() {
+  const total = todos.length;
+  const done = todos.filter(t=>t.done).length;
+  const urgent = todos.filter(t=>t.priority==='high'&&!t.done).length;
+  document.getElementById('statTotal').textContent = total + ' Görev';
+  document.getElementById('statDone').textContent = done + ' Tamamlandı';
+  const uEl = document.getElementById('statUrgent');
+  if(urgent>0){ uEl.textContent=urgent+' Acil'; uEl.style.display=''; }
+  else { uEl.style.display='none'; }
+  const hasDone = todos.some(t=>t.done);
+  document.getElementById('clearDoneBtn').style.display = hasDone ? '' : 'none';
+}
+
+// --- NOTIFICATIONS ---
+async function requestNotifPerm() {
+  if(!('Notification' in window)){ alert('Bu tarayıcı bildirimleri desteklemiyor.'); return false; }
+  if(Notification.permission === 'granted') return true;
+  const perm = await Notification.requestPermission();
+  return perm === 'granted';
+}
+
+document.getElementById('notifBtn').addEventListener('click', async () => {
+  const ok = await requestNotifPerm();
+  if(ok){ document.getElementById('notifBtn').textContent='🔕'; showToast('Bildirimler açıldı!'); }
+  else { showToast('Bildirim izni reddedildi'); }
+});
+
+function scheduleReminder(todo) {
+  if(!todo.dueDate || !todo.remindMins) return;
+  const dueMs = new Date(todo.dueDate).getTime();
+  const remindMs = dueMs - (todo.remindMins * 60 * 1000);
+  const now = Date.now();
+  const delay = remindMs - now;
+  if(delay <= 0) return;
+  if(reminderTimers[todo.id]) clearTimeout(reminderTimers[todo.id]);
+  reminderTimers[todo.id] = setTimeout(() => {
+    if(Notification.permission === 'granted') {
+      const n = new Notification('⏰ GörevX Hatırlatıcı', {
+        body: `"${todo.text}" için ${todo.remindMins >= 60 ? (todo.remindMins/60)+' saat' : todo.remindMins+' dakika'} kaldı!`,
+        icon: 'icon-192.png',
+        tag: 'gorev-' + todo.id,
+        requireInteraction: true
+      });
+      n.onclick = () => { window.focus(); n.close(); };
+    }
+  }, delay);
+}
+
+function cancelReminder(id) {
+  if(reminderTimers[id]) { clearTimeout(reminderTimers[id]); delete reminderTimers[id]; }
+}
+
+function scheduleAll() { todos.forEach(t => { if(!t.done) scheduleReminder(t); }); }
+
+// --- RENDER ---
+function formatDue(dateStr) {
+  if(!dateStr) return null;
+  const d = new Date(dateStr);
+  const now = new Date();
+  const diffMs = d - now;
+  const diffH = diffMs / 3600000;
+  if(diffMs < 0) return { label: 'Gecikti', cls: 'meta-overdue' };
+  if(diffH < 24) return { label: d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}) + ' bugün', cls: 'meta-soon' };
+  return { label: d.toLocaleDateString('tr-TR',{day:'numeric',month:'short'}) + ' ' + d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}), cls: 'meta-date' };
+}
+
+function renderTodos() {
+  const list = document.getElementById('todoList');
+  let filtered = todos.filter(t =>
+    activeFilter === 'all' ? true : activeFilter === 'done' ? t.done : !t.done
+  );
+  if(!filtered.length) {
+    list.innerHTML = `<div class="empty"><div class="empty-icon">📋</div><div class="empty-text">${activeFilter==='done'?'Tamamlanan görev yok':'Liste boş — hadi başla!'}</div></div>`;
+    return;
+  }
+  // Sort: overdue > high > medium > low > done
+  filtered.sort((a,b) => {
+    if(a.done !== b.done) return a.done ? 1 : -1;
+    const po = {high:0,medium:1,low:2};
+    return (po[a.priority]||1) - (po[b.priority]||1);
+  });
+
+  list.innerHTML = filtered.map(t => {
+    const due = formatDue(t.dueDate);
+    const isOverdue = due && due.cls === 'meta-overdue';
+    const remindLabel = t.remindMins ? (t.remindMins >= 60 ? (t.remindMins/60)+'s önce' : t.remindMins+'dk önce') : null;
+    return `
+    <div class="todo-item${t.done?' done':''}${isOverdue?' overdue':''}" data-p="${t.priority}" data-id="${t.id}">
+      <button class="check-btn${t.done?' done':''}" onclick="toggleTodo(${t.id})">${t.done?'✓':''}</button>
+      <div class="todo-content">
+        <div class="todo-text">${escHtml(t.text)}</div>
+        <div class="todo-meta">
+          ${due ? `<span class="meta-chip ${due.cls}">${due.label}</span>` : ''}
+          ${remindLabel ? `<span class="meta-chip meta-remind">🔔 ${remindLabel}</span>` : ''}
+        </div>
+      </div>
+      <button class="del-btn" onclick="deleteTodo(${t.id})">×</button>
+    </div>`;
+  }).join('');
+  updateStats();
+}
+
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// --- ACTIONS ---
+function addTodo(text, priority, dueDate, remindMins) {
+  if(!text || !text.trim()) return;
+  const todo = { id: Date.now(), text: text.trim(), done: false, priority: priority||activePriority, dueDate: dueDate||null, remindMins: remindMins||null, createdAt: new Date().toISOString() };
+  todos.unshift(todo);
+  save();
+  scheduleReminder(todo);
+  renderTodos();
+}
+
+window.toggleTodo = function(id) {
+  const t = todos.find(x=>x.id===id);
+  if(!t) return;
+  t.done = !t.done;
+  if(t.done) cancelReminder(id);
+  else scheduleReminder(t);
+  save(); renderTodos();
+};
+
+window.deleteTodo = function(id) {
+  cancelReminder(id);
+  todos = todos.filter(t=>t.id!==id);
+  save(); renderTodos();
+};
+
+// --- FORM ---
+document.getElementById('addBtn').addEventListener('click', () => {
+  const text = document.getElementById('todoInput').value;
+  const dateVal = document.getElementById('dateInput').value;
+  let remindMins = activeRemind;
+  if(activeRemind === 'custom') {
+    remindMins = parseInt(document.getElementById('customMinutes').value) || null;
+  }
+  addTodo(text, activePriority, dateVal || null, remindMins);
+  document.getElementById('todoInput').value = '';
+  document.getElementById('dateInput').value = '';
+  showToast('Görev eklendi!');
+});
+
+// Priority buttons
+document.querySelectorAll('.pri-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.pri-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    activePriority = btn.dataset.p;
+  });
+});
+
+// Remind chips
+document.querySelectorAll('.remind-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    const val = chip.dataset.r;
+    if(activeRemind === (val === 'custom' ? 'custom' : parseInt(val))) {
+      // deselect
+      chip.classList.remove('active');
+      activeRemind = null;
+      document.getElementById('customRemindRow').classList.remove('show');
+      return;
+    }
+    document.querySelectorAll('.remind-chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    if(val === 'custom') {
+      activeRemind = 'custom';
+      document.getElementById('customRemindRow').classList.add('show');
+    } else {
+      activeRemind = parseInt(val);
+      document.getElementById('customRemindRow').classList.remove('show');
+    }
+  });
+});
+
+// Filter buttons
+document.querySelectorAll('.filt-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filt-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = btn.dataset.f;
+    renderTodos();
+  });
+});
+
+document.getElementById('clearDoneBtn').addEventListener('click', () => {
+  todos.filter(t=>t.done).forEach(t=>cancelReminder(t.id));
+  todos = todos.filter(t=>!t.done);
+  save(); renderTodos();
+});
+
+// --- BOTTOM NAV ---
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById(btn.dataset.page).classList.add('active');
+    if(btn.dataset.page === 'pageAI') initAIChat();
+  });
+});
+
+// --- TOAST ---
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.textContent = msg;
+  Object.assign(t.style, { position:'fixed', bottom: 'calc(var(--safe-bot) + 80px)', left:'50%', transform:'translateX(-50%)', background:'var(--accent)', color:'#080810', padding:'10px 20px', borderRadius:'10px', fontWeight:'700', fontSize:'13px', letterSpacing:'0.05em', zIndex:9999, animation:'fadeIn 0.2s ease', pointerEvents:'none' });
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(), 2000);
+}
+
+// --- AI CHAT ---
+let aiMessages = [];
+let aiInited = false;
+
+function initAIChat() {
+  if(aiInited) return;
+  aiInited = true;
+  addAIMessage('bot', 'Merhaba! Görev önerileri, önceliklendirme veya hatırlatıcı konularında yardımcı olabilirim. 🤖\n\nÖrn: "Bu hafta ne yapmalıyım?" veya "Önemli bir şey ekle"');
+}
+
+function addAIMessage(role, text) {
+  aiMessages.push({ role, text });
+  const container = document.getElementById('aiMessages');
+  const div = document.createElement('div');
+  div.className = 'ai-msg ' + (role === 'bot' ? 'bot' : 'user');
+  div.style.whiteSpace = 'pre-wrap';
+  div.textContent = text;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+async function sendAI() {
+  const input = document.getElementById('aiInput');
+  const msg = input.value.trim();
+  if(!msg) return;
+  input.value = '';
+  addAIMessage('user', msg);
+  document.getElementById('aiThinking').classList.add('show');
+  document.getElementById('aiSend').disabled = true;
+
+  const todoList = todos.map(t=>`- ${t.text} [${t.priority}]${t.dueDate?' ['+new Date(t.dueDate).toLocaleString('tr-TR')+']':''}${t.done?' [tamamlandı]':''}`).join('\n') || 'Henüz görev yok.';
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `Sen GörevX adlı bir görev yönetim asistanısın. Kullanıcının Türkçe yazan, iPhone kullanan biri olduğunu bil. Mevcut görev listesi:\n${todoList}\n\nKısa, net cevaplar ver. Görev önerirken şu JSON formatını kullan (sadece bir öneride):\nÖNERİ:{"text":"görev","priority":"high/medium/low","remindMins":60}\nBu JSON'u mesajın sonuna ekle. Olmuyorsa ekleme. Fazla açıklama yapma, sade ol.`,
+        messages: aiMessages.filter(m=>m.role!=='bot'||aiMessages.indexOf(m)>0).map(m=>({ role: m.role==='bot'?'assistant':'user', content: m.text }))
+      })
+    });
+    const data = await res.json();
+    let fullText = (data.content||[]).map(b=>b.text||'').join('');
+    const match = fullText.match(/ÖNERI:\s*(\{[\s\S]*?\})/);
+    let displayText = fullText.replace(/ÖNERI:\s*\{[\s\S]*?\}/, '').trim();
+    if(match) {
+      try {
+        pendingSuggestion = JSON.parse(match[1]);
+        document.getElementById('suggestText').textContent = '💡 ' + pendingSuggestion.text;
+        document.getElementById('aiSuggestCard').classList.add('show');
+        displayText += '\n\n👆 Öneriyi hemen ekleyebilirsin.';
+      } catch(e) {}
+    }
+    addAIMessage('bot', displayText);
+  } catch(e) {
+    addAIMessage('bot', 'Bağlantı hatası oluştu. Lütfen tekrar dene.');
+  }
+
+  document.getElementById('aiThinking').classList.remove('show');
+  document.getElementById('aiSend').disabled = false;
+}
+
+document.getElementById('aiSend').addEventListener('click', sendAI);
+document.getElementById('aiInput').addEventListener('keydown', e => { if(e.key==='Enter') sendAI(); });
+
+document.getElementById('suggestAddBtn').addEventListener('click', () => {
+  if(!pendingSuggestion) return;
+  addTodo(pendingSuggestion.text, pendingSuggestion.priority, null, pendingSuggestion.remindMins||null);
+  document.getElementById('aiSuggestCard').classList.remove('show');
+  pendingSuggestion = null;
+  showToast('Görev eklendi!');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelector('[data-page="pageGorev"]').classList.add('active');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('pageGorev').classList.add('active');
+});
+
+document.getElementById('suggestX').addEventListener('click', () => {
+  document.getElementById('aiSuggestCard').classList.remove('show');
+  pendingSuggestion = null;
+});
+
+// --- SW REGISTER ---
+if('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+
+// --- INIT ---
+load();
+scheduleAll();
+renderTodos();
+updateStats();
+
+// Check reminders every minute
+setInterval(() => { renderTodos(); }, 60000);
+</script>
+</body>
+</html>
